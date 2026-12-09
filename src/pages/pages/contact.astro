@@ -369,7 +369,9 @@ import Layout from '../../layouts/Layout.astro';
           <div class="form-row">
             <div class="form-group">
               <label for="date">Preferred Event Date</label>
-              <input type="date" id="date" name="Preferred Date" />
+              <input type="date" id="date" />
+              <!-- The emailed value: filled on submit as DD MMM YY (e.g. 01 Jul 27). -->
+              <input type="hidden" name="Preferred Date" id="date-fmt" />
             </div>
             <div class="form-group">
               <label for="venue">Venue (if known)</label>
@@ -395,7 +397,17 @@ import Layout from '../../layouts/Layout.astro';
     // The form still submits to FormSubmit as before — sendBeacon fires reliably even
     // as the page navigates away. Paste the Apps Script Web App /exec URL below.
     const LEADS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxHmZd45kiKDmZCkzdNNznZUvLRoiYYsHbrnTHKXnkH3nH_PST6fKfvgoRN1TW71PKa/exec';
+    function fmtDMY(v) {
+    // 2027-07-01 -> "01 Jul 27" (DD MMM YY) for the enquiry email and the leads sheet.
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+    if (!m) return v || '';
+    const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2] - 1];
+    return m[3] + ' ' + mon + ' ' + m[1].slice(2);
+  }
     document.getElementById('enquiry-form')?.addEventListener('submit', function () {
+      const d = document.getElementById('date');
+      const out = document.getElementById('date-fmt');
+      if (d && out) out.value = fmtDMY(d.value);
       try {
         if (!/^https:\/\//.test(LEADS_ENDPOINT)) return;
         const p = new URLSearchParams(); p.set('source', 'Events Website');
