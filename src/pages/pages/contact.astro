@@ -313,6 +313,12 @@ import Layout from '../../layouts/Layout.astro';
           <input type="hidden" name="_next"      value="https://events.elitez.asia/pages/contact?sent=1">
           <input type="hidden" name="_captcha"   value="false">
           <input type="hidden" name="_template"  value="table">
+          <!-- Ad click ID and UTM tags: filled from sessionStorage on submit by the script in Layout. -->
+          <input type="hidden" name="gclid">
+          <input type="hidden" name="utm_source">
+          <input type="hidden" name="utm_medium">
+          <input type="hidden" name="utm_campaign">
+          <input type="hidden" name="utm_term">
 
           <div class="form-title">Send us an enquiry</div>
           <p class="form-subtitle">Fill in as much or as little as you know at this stage. We'll follow up with questions.</p>

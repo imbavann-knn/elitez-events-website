@@ -76,6 +76,30 @@ const navItems = [
     if (window.location.search.indexOf('sent=1') !== -1) { fbq('track', 'Lead'); }
   </script>
 
+  <!-- Ad click ID and UTM tags: keep in sessionStorage, copy into hidden form fields on submit (S18). -->
+  <script is:inline>
+    (function () {
+      var keys = ['gclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term'];
+      try {
+        var q = new URLSearchParams(window.location.search);
+        keys.forEach(function (k) {
+          var v = q.get(k);
+          if (v) sessionStorage.setItem('elz_' + k, v);
+        });
+      } catch (e) {}
+      document.addEventListener('submit', function (ev) {
+        try {
+          var f = ev.target;
+          if (!f || !f.querySelectorAll) return;
+          keys.forEach(function (k) {
+            var el = f.querySelector('input[type="hidden"][name="' + k + '"]');
+            if (el) el.value = sessionStorage.getItem('elz_' + k) || '';
+          });
+        } catch (e) {}
+      }, true);
+    })();
+  </script>
+
   <script is:inline defer src="/assets/js/analytics.js"></script>
   <script is:inline defer src="/assets/js/animations.js"></script>
   <slot name="head" />
